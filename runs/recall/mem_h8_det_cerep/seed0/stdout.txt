@@ -1,0 +1,4 @@
+[mem_h8_det_cerep] u1000 loss 5.96 repeat 0.446 seen 0.331 novel 0.414 | ig r/s/n 2.59e-07/2.92e-05/2.36e-05 surp 0.358/0.359/0.359 ent 8.9 flip 0.037 | 12ms/upd
+[mem_h8_det_cerep] u2000 loss 3.49 repeat 0.446 seen 0.331 novel 0.413 | ig r/s/n 2.82e-07/2.21e-05/1.68e-05 surp 0.323/0.323/0.324 ent 7.8 flip 0.032 | 12ms/upd
+[mem_h8_det_cerep] u3000 loss 3.44 repeat 0.446 seen 0.331 novel 0.413 | ig r/s/n 3.17e-08/4.16e-06/3.28e-06 surp 0.316/0.316/0.316 ent 7.4 flip 0.031 | 12ms/upd
+[mem_h8_det_cerep] u4000 loss 3.41 repeat 0.445 seen 0.332 novel 0.412 | ig r/s/n 3.09e-09/2.31e-06/5.15e-07 surp 0.313/0.314/0.314 ent 7.0 flip 0.029 | 12ms/upd

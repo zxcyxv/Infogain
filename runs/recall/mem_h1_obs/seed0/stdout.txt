@@ -1,0 +1,8 @@
+[mem_h1_obs] u500 loss 4.84 repeat 0.472 seen 0.350 novel 0.327 | ig r/s/n 81/115/166 ent 59.0 flip 0.513 | 14ms/upd
+[mem_h1_obs] u1000 loss 4.68 repeat 0.490 seen 0.366 novel 0.319 | ig r/s/n 111/159/206 ent 36.6 flip 0.388 | 13ms/upd
+[mem_h1_obs] u1500 loss 5.06 repeat 0.508 seen 0.371 novel 0.319 | ig r/s/n 135/195/240 ent 33.0 flip 0.369 | 13ms/upd
+[mem_h1_obs] u2000 loss 5.48 repeat 0.559 seen 0.384 novel 0.308 | ig r/s/n 163/231/277 ent 30.6 flip 0.341 | 13ms/upd
+[mem_h1_obs] u2500 loss 5.81 repeat 0.643 seen 0.418 novel 0.300 | ig r/s/n 214/305/354 ent 27.3 flip 0.298 | 13ms/upd
+[mem_h1_obs] u3000 loss 5.57 repeat 0.732 seen 0.448 novel 0.287 | ig r/s/n 258/377/428 ent 25.0 flip 0.270 | 13ms/upd
+[mem_h1_obs] u3500 loss 5.11 repeat 0.827 seen 0.488 novel 0.284 | ig r/s/n 279/421/476 ent 23.0 flip 0.247 | 13ms/upd
+[mem_h1_obs] u4000 loss 4.52 repeat 0.904 seen 0.540 novel 0.286 | ig r/s/n 296/467/522 ent 21.4 flip 0.227 | 13ms/upd

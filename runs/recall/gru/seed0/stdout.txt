@@ -1,0 +1,8 @@
+[gru] u500 loss 4.63 repeat 0.398 seen 0.325 novel 0.330 | 70ms/upd
+[gru] u1000 loss 4.54 repeat 0.472 seen 0.403 novel 0.350 | 70ms/upd
+[gru] u1500 loss 5.18 repeat 0.506 seen 0.435 novel 0.362 | 69ms/upd
+[gru] u2000 loss 5.43 repeat 0.535 seen 0.462 novel 0.362 | 69ms/upd
+[gru] u2500 loss 5.22 repeat 0.589 seen 0.511 novel 0.374 | 69ms/upd
+[gru] u3000 loss 4.71 repeat 0.634 seen 0.553 novel 0.379 | 69ms/upd
+[gru] u3500 loss 4.15 repeat 0.674 seen 0.602 novel 0.381 | 69ms/upd
+[gru] u4000 loss 3.66 repeat 0.717 seen 0.638 novel 0.382 | 69ms/upd

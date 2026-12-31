@@ -1,0 +1,8 @@
+[gru] u500 loss 4.63 repeat 0.398 seen 0.325 novel 0.330 back 0.369 | ig r/s/n/b 0/0/0/0 surp 2.77/2.66/3.17 ent 65.1 flip 0.597 | 69ms/upd
+[gru] u1000 loss 4.54 repeat 0.472 seen 0.403 novel 0.350 back 0.487 | ig r/s/n/b 0/0/0/0 surp 4.8/4.81/5.91 ent 42.7 flip 0.475 | 70ms/upd
+[gru] u1500 loss 5.18 repeat 0.506 seen 0.435 novel 0.362 back 0.540 | ig r/s/n/b 0/0/0/0 surp 6.39/6.63/8.34 ent 35.5 flip 0.406 | 72ms/upd
+[gru] u2000 loss 5.43 repeat 0.535 seen 0.462 novel 0.362 back 0.595 | ig r/s/n/b 0/0/0/0 surp 7.14/7.59/9.62 ent 31.8 flip 0.365 | 71ms/upd
+[gru] u2500 loss 5.22 repeat 0.589 seen 0.511 novel 0.374 back 0.670 | ig r/s/n/b 0/0/0/0 surp 6.85/7.56/9.87 ent 29.2 flip 0.334 | 69ms/upd
+[gru] u3000 loss 4.71 repeat 0.634 seen 0.553 novel 0.379 back 0.739 | ig r/s/n/b 0/0/0/0 surp 6.2/7.02/9.56 ent 27.6 flip 0.311 | 68ms/upd
+[gru] u3500 loss 4.15 repeat 0.674 seen 0.602 novel 0.381 back 0.807 | ig r/s/n/b 0/0/0/0 surp 5.47/6.29/9.02 ent 26.3 flip 0.295 | 68ms/upd
+[gru] u4000 loss 3.66 repeat 0.717 seen 0.638 novel 0.382 back 0.867 | ig r/s/n/b 0/0/0/0 surp 4.83/5.67/8.52 ent 25.5 flip 0.286 | 68ms/upd

@@ -1,0 +1,4 @@
+[mem_h8_det_ce] u1000 loss 30.93 repeat 0.978 seen 0.619 novel 0.302 | ig r/s/n 0.0808/6.19/17.7 surp 21.2/39.5/59.4 ent 58.1 flip 0.526 | 12ms/upd
+[mem_h8_det_ce] u2000 loss 14.28 repeat 0.987 seen 0.670 novel 0.311 | ig r/s/n 0.102/8.16/24 surp 8.98/26.6/48.9 ent 50.3 flip 0.463 | 12ms/upd
+[mem_h8_det_ce] u3000 loss 10.09 repeat 0.989 seen 0.716 novel 0.316 | ig r/s/n 0.0919/8.09/26.8 surp 4.91/19.7/43.8 ent 47.2 flip 0.437 | 12ms/upd
+[mem_h8_det_ce] u4000 loss 8.16 repeat 0.993 seen 0.751 novel 0.320 | ig r/s/n 0.0813/7.93/28.4 surp 3.04/15.8/40.7 ent 45.5 flip 0.421 | 12ms/upd

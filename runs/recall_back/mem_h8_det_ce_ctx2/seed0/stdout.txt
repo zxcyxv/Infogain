@@ -1,0 +1,8 @@
+[mem_h8_det_ce_ctx2] u500 loss 39.40 repeat 0.895 seen 0.504 novel 0.297 back 0.565 | ig r/s/n/b 0.053/3.19/8.04/2.84 surp 45.5/60.5/74.1 ent 71.3 flip 0.626 | 13ms/upd
+[mem_h8_det_ce_ctx2] u1000 loss 22.18 repeat 0.979 seen 0.624 novel 0.304 back 0.697 | ig r/s/n/b 0.081/6.29/17/5.19 surp 20.4/38.8/58.1 ent 56.9 flip 0.514 | 13ms/upd
+[mem_h8_det_ce_ctx2] u1500 loss 15.08 repeat 0.989 seen 0.664 novel 0.317 back 0.750 | ig r/s/n/b 0.0942/7.61/20/6.19 surp 12.1/30.2/49.6 ent 51.4 flip 0.467 | 13ms/upd
+[mem_h8_det_ce_ctx2] u2000 loss 11.74 repeat 0.992 seen 0.709 novel 0.316 back 0.812 | ig r/s/n/b 0.0938/7.97/22.2/6.14 surp 8.05/24.7/45.3 ent 48.6 flip 0.443 | 12ms/upd
+[mem_h8_det_ce_ctx2] u2500 loss 9.79 repeat 0.994 seen 0.744 novel 0.314 back 0.852 | ig r/s/n/b 0.0859/8.04/24.4/5.69 surp 5.56/20.4/42.7 ent 46.8 flip 0.428 | 12ms/upd
+[mem_h8_det_ce_ctx2] u3000 loss 8.54 repeat 0.994 seen 0.765 novel 0.317 back 0.878 | ig r/s/n/b 0.0828/7.8/25/5.26 surp 4.21/17.7/40.4 ent 45.7 flip 0.418 | 13ms/upd
+[mem_h8_det_ce_ctx2] u3500 loss 7.67 repeat 0.996 seen 0.780 novel 0.320 back 0.891 | ig r/s/n/b 0.0767/7.66/25.9/4.86 surp 3.2/15.6/38.9 ent 44.8 flip 0.409 | 13ms/upd
+[mem_h8_det_ce_ctx2] u4000 loss 7.13 repeat 0.996 seen 0.792 novel 0.327 back 0.912 | ig r/s/n/b 0.0717/7.43/26.2/4.5 surp 2.59/14.1/37.7 ent 44.3 flip 0.405 | 13ms/upd

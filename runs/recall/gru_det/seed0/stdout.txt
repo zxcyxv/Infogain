@@ -1,0 +1,4 @@
+[gru_det] u1000 loss 6.02 repeat 0.454 seen 0.355 novel 0.405 | ig r/s/n 0/0/0 ent 7.4 flip 0.034 | 55ms/upd
+[gru_det] u2000 loss 3.32 repeat 0.441 seen 0.341 novel 0.381 | ig r/s/n 0/0/0 ent 6.1 flip 0.029 | 55ms/upd
+[gru_det] u3000 loss 3.28 repeat 0.448 seen 0.351 novel 0.378 | ig r/s/n 0/0/0 ent 5.6 flip 0.027 | 55ms/upd
+[gru_det] u4000 loss 3.25 repeat 0.454 seen 0.356 novel 0.374 | ig r/s/n 0/0/0 ent 5.4 flip 0.027 | 55ms/upd

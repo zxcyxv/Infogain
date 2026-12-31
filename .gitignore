@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# 체크포인트 (조건당 수십 MB)
+*.pt
+events.out.tfevents.*
+# 인스턴스 전용 파일
+.hf_home/
+.env
+CLAUDE.md
+AGENTS.md

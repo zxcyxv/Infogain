@@ -1,0 +1,21 @@
+obs=(54,) act_dim=4 discrete=True params=10.7M device=cuda
+step 5008 updates 114 sps 585 | ep_return 0.20 ep_len 87 cove 0.23 succ 0.20 | entropy 1.37 ig_img 0.198 return 0.00283 kl 82.9 loss 45.8
+step 10000 updates 426 sps 219 | ep_return 0.34 ep_len 74 cove 0.22 succ 0.34 | entropy 1.28 ig_img 2.57 return 0.0683 kl 44.6 loss 22.8
+step 15008 updates 739 sps 220 | ep_return 0.27 ep_len 82 cove 0.21 succ 0.27 | entropy 1.1 ig_img 4.1 return 0.18 kl 21.6 loss 11
+step 20000 updates 1051 sps 215 | ep_return 0.25 ep_len 83 cove 0.23 succ 0.25 | entropy 1.07 ig_img 4.69 return 0.221 kl 14.6 loss 7.39
+step 25008 updates 1364 sps 215 | ep_return 0.36 ep_len 73 cove 0.21 succ 0.36 | entropy 1.03 ig_img 4.97 return 0.303 kl 11.6 loss 5.91
+step 30000 updates 1676 sps 216 | ep_return 0.20 ep_len 83 cove 0.17 succ 0.20 | entropy 0.935 ig_img 5.16 return 0.377 kl 9.66 loss 4.9
+step 35008 updates 1989 sps 216 | ep_return 0.23 ep_len 82 cove 0.23 succ 0.23 | entropy 0.839 ig_img 5.44 return 0.445 kl 8.31 loss 4.22
+step 40000 updates 2301 sps 215 | ep_return 0.34 ep_len 71 cove 0.22 succ 0.34 | entropy 0.761 ig_img 5.77 return 0.554 kl 7.68 loss 3.9
+step 45008 updates 2614 sps 213 | ep_return 0.28 ep_len 79 cove 0.26 succ 0.28 | entropy 0.735 ig_img 5.87 return 0.63 kl 7.28 loss 3.69
+step 50000 updates 2926 sps 214 | ep_return 0.35 ep_len 74 cove 0.30 succ 0.35 | entropy 0.751 ig_img 6.01 return 0.711 kl 6.99 loss 3.54
+step 55008 updates 3239 sps 213 | ep_return 0.30 ep_len 78 cove 0.32 succ 0.30 | entropy 0.744 ig_img 6.1 return 0.811 kl 7.02 loss 3.55
+step 60000 updates 3551 sps 212 | ep_return 0.42 ep_len 71 cove 0.30 succ 0.42 | entropy 0.696 ig_img 6.42 return 0.906 kl 7.15 loss 3.61
+step 65008 updates 3864 sps 213 | ep_return 0.40 ep_len 70 cove 0.32 succ 0.40 | entropy 0.654 ig_img 6.6 return 0.984 kl 7.17 loss 3.62
+step 70000 updates 4176 sps 212 | ep_return 0.46 ep_len 67 cove 0.34 succ 0.46 | entropy 0.619 ig_img 6.72 return 1.06 kl 7.22 loss 3.64
+step 75008 updates 4489 sps 212 | ep_return 0.44 ep_len 67 cove 0.36 succ 0.44 | entropy 0.579 ig_img 6.92 return 1.15 kl 7.41 loss 3.73
+step 80000 updates 4801 sps 211 | ep_return 0.54 ep_len 60 cove 0.34 succ 0.54 | entropy 0.547 ig_img 7.07 return 1.22 kl 7.68 loss 3.87
+step 85008 updates 5114 sps 212 | ep_return 0.45 ep_len 68 cove 0.40 succ 0.45 | entropy 0.514 ig_img 7.18 return 1.28 kl 7.77 loss 3.91
+step 90000 updates 5426 sps 211 | ep_return 0.42 ep_len 70 cove 0.40 succ 0.42 | entropy 0.498 ig_img 7.13 return 1.33 kl 8.02 loss 4.03
+step 95008 updates 5739 sps 213 | ep_return 0.42 ep_len 69 cove 0.40 succ 0.42 | entropy 0.481 ig_img 7.12 return 1.39 kl 8.04 loss 4.04
+step 100000 updates 6051 sps 220 | ep_return 0.30 ep_len 76 cove 0.43 succ 0.30 | entropy 0.449 ig_img 7.2 return 1.44 kl 8.14 loss 4.09
