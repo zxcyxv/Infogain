@@ -70,4 +70,5 @@ python train.py --env <id> --core gru --p2e_beta 1   # 베이스라인: GRU + P2
 - `experiments/probes/`: Ni 외 T-Maze에서 원인을 찾을 때 쓴 진단 스크립트 (보상 헤드의 예측, 이력에 따른 상태 차이, 행동별 키의 유사도). 체크포인트가 있어야 돈다. 체크포인트는 저장소에 넣지 않는다.
 - `runs/tmaze`, `runs/diag`: 그 과제에서 돌린 실행의 로그. 모두 중간에 멈췄고 이유는 각 폴더의 `STOPPED.txt`에 있다.
 - `runs/probe_rope`: 메모리 키에 RoPE를 넣어 본 것 (`--mem_rope true`, 기본값 꺼짐). 단서 연쇄의 제안 조건, 시드 0과 1. 결과는 그 폴더의 `README.md`에 있다.
+- `runs/probe_ctx`: 짧은 문맥(`--ctx_len 2`)을 켜 본 것. 단서 연쇄의 제안 조건, 시드 0. 결과는 그 폴더의 `README.md`에 있다.
 - `docs/agent_memory/`: 에이전트 메모리 노트의 사본.
