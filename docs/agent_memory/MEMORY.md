@@ -1,0 +1,5 @@
+- [교차 없는 모델로 예측 금지](no-prediction-from-non-intersecting-models.md) — 성질 일부만 같은 모델의 성적으로 우리 모델의 유불리를 예측하지 않는다; 원칙 문서는 Infogain 레포 docs/principles.md
+- [실험 설계 기준](experiment-design-standards.md) — 모델 단위 비교, 과제·환경 그대로 가져오기, 이점이 드러나는 과제, 덧붙이는 측정 금지; 설계서 v2 링크
+- [가벼운 메모는 md 파일로](casual-notes-as-md.md) — 단상·생각거리는 Claude Docs 말고 Infogain 레포 docs/thoughts.md에 간단히
+- [만들기 전에 조사부터](investigate-before-building.md) — 과제·벤치마크를 고르거나 바꿀 때는 구현 전에 조사·목적 적합성을 먼저 보고
+- [실험 1은 단서 연쇄](experiment-1-cue-chaining.md) — pymdp 단서 연쇄로 확정(2027-01-01), T-maze 두 종류는 쓰지 않음

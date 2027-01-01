@@ -35,6 +35,9 @@ class Config:
     chain_steps: int = 20           # 에피소드 최대 길이 (단서를 따라가는 최단 경로는 8~12스텝)
     chain_shock: float = 2.0        # 틀린 보상 칸의 벌점. 맞는 칸은 +1 (데모의 선호 +3 / -6과 같은 비율)
     chain_terminal: bool = True     # 보상 칸에 처음 들어가면 종료
+    # env="tmaze_passive" / "tmaze_active": Memory-RL 공식 T-Maze (memdreamer/tmaze.py)
+    tmaze_length: int = 50          # 공식 설정의 config_env.env_name (= corridor_length). 에피소드는 Passive L+1, Active L+3 스텝
+    # env="MiniGrid-…": memdreamer/minigrid_env.py (64x64 부분 관측 이미지). 과제별 설정은 없다
 
     # --- world model ---
     stoch: int = 32
@@ -68,7 +71,12 @@ class Config:
                                     # "kl": KL(p_쓰기후 ‖ p_쓰기전) — 관측을 메모리에 쓰면 z 예측이 바뀌는 양 (z의 nat)
     lookahead: bool = False         # 정책·가치함수 입력에 행동별 메모리 조회를 추가 (mem 코어 + 이산 행동 전용).
                                     # 현재 상태에서 행동 a마다 키를 만들어 읽은 다음 상태 h(a)와 새로움 s(a)
+    head_look: bool = False         # 보상·종료 헤드도 정책과 같은 입력을 본다: [h, z] + 행동별 메모리 조회 (lookahead 전용).
+                                    # 보상이 '이 판에서 해 본 행동'에 달린 과제용. 헤드는 방금 한 전이의 키로 읽은 h만 보면
+                                    # 다른 행동을 해 봤는지 알 수 없다. 조회 값은 정책 입력과 같이 그래디언트 없이 쓴다
     img_update_M: bool = True       # Mode B에서 prior 샘플 ẑ_t로 M_img도 갱신 (수정사항)
+    img_write: bool = True          # False면 '적기 끔': 상상하는 동안 코어 상태 [M; A]를 출발할 때 그대로 둔다 (mem 코어 전용).
+                                    # 정보이득은 '쓴다면 얻을 양'으로 그대로 계산하고, 상태만 갱신하지 않는다
 
     # --- world model loss ---
     kl_free: float = 1.0
@@ -81,6 +89,8 @@ class Config:
     lam: float = 0.95
     ent_coef: float = 3e-4
     ig_beta: float = 1e-3           # r_total = r̂ + β·IG
+    reward_free: bool = False       # True면 보상 없는 탐험: 보상 예측기를 학습하지 않고 정책의 보상은 r = IG뿐이다
+                                    # (ig_beta는 쓰지 않는다. p2e_beta 항은 그대로 더해진다)
     ret_norm_decay: float = 0.99
     slow_critic_decay: float = 0.98
     slow_reg: float = 1.0

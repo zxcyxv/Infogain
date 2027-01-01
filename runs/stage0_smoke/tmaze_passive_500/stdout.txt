@@ -1,0 +1,25 @@
+CMD: python train.py --core mem --post obs --post_det true --det_loss ce --ig_mode kl --ig_beta 1e-4 --lookahead true --imag_full_ctx true --mem_heads 4 --d_key 512 --train_ratio 128 --num_envs 16 --prefill 3200 --log_every 800 --env tmaze_passive --tmaze_length 500 --seq_len 512 --batch_size 4 --steps 32000 --log_every 1600 --logdir runs/stage0_smoke/tmaze_passive_500
+obs=(2,) act_dim=4 discrete=True params=14.1M device=cuda
+step 1600 updates 0 sps 449340
+step 3200 updates 0 sps 449761
+step 4800 updates 0 sps 4597
+step 6400 updates 0 sps 11196
+step 8000 updates 0 sps 11196
+step 9600 updates 88 sps 368 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.32 ig_img 0.374 return -0.0104 kl 43.3 loss 25
+step 11200 updates 188 sps 284 | entropy 1.36 ig_img 0.00162 return -0.016 kl 5.51 loss 3.22
+step 12800 updates 288 sps 219 | entropy 1.37 ig_img 0.000252 return -0.0286 kl 2.1 loss 1.21
+step 14400 updates 388 sps 173 | entropy 1.37 ig_img 0.000883 return -0.0424 kl 1.53 loss 0.884
+step 16000 updates 488 sps 146 | entropy 1.38 ig_img 0.000132 return -0.0569 kl 0.923 loss 0.566
+step 17600 updates 588 sps 141 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 0.000977 return -0.0716 kl 1.66 loss 0.927
+step 19200 updates 688 sps 149 | entropy 1.38 ig_img 0.000367 return -0.0863 kl 1.18 loss 0.683
+step 20800 updates 788 sps 152 | entropy 1.38 ig_img 6.67e-05 return -0.101 kl 0.728 loss 0.455
+step 22400 updates 888 sps 142 | entropy 1.38 ig_img 1.77e-05 return -0.115 kl 0.601 loss 0.389
+step 24000 updates 988 sps 140 | entropy 1.38 ig_img 8.1e-06 return -0.129 kl 0.553 loss 0.364
+step 25600 updates 1088 sps 136 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 4.71e-06 return -0.141 kl 0.526 loss 0.35
+step 27200 updates 1188 sps 142 | entropy 1.38 ig_img 2.95e-06 return -0.153 kl 0.506 loss 0.339
+step 28800 updates 1288 sps 149 | entropy 1.38 ig_img 2.13e-06 return -0.163 kl 0.494 loss 0.332
+step 30400 updates 1388 sps 143 | entropy 1.38 ig_img 0.000202 return -0.17 kl 3.4 loss 1.78
+step 32000 updates 1488 sps 133 | entropy 1.38 ig_img 3.66e-06 return -0.172 kl 0.756 loss 0.463
+PEAK_ALLOC_MB 8744 PEAK_RESERVED_MB 26056
+EXIT 0 WALL_SEC 152.443846059
+NVSMI_PEAK_MIB 26878

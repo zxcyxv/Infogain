@@ -1,0 +1,20 @@
+CMD: python train.py --core mem --post obs --post_det true --det_loss ce --ig_mode kl --ig_beta 1e-4 --lookahead true --imag_full_ctx true --mem_heads 4 --d_key 512 --train_ratio 128 --num_envs 16 --prefill 3200 --log_every 800 --env tmaze_active --tmaze_length 250 --seq_len 256 --batch_size 8 --steps 24000 --log_every 1600 --logdir runs/stage0_smoke/tmaze_active_250
+obs=(2,) act_dim=4 discrete=True params=14.1M device=cuda
+step 1600 updates 0 sps 441041
+step 3200 updates 0 sps 433380
+step 4800 updates 44 sps 639 | ep_return -1.00 ep_len 253 succ 0.00 orac 1.00 | entropy 1.34 ig_img 0.698 return -0.00836 kl 64.9 loss 37
+step 6400 updates 144 sps 252 | entropy 1.32 ig_img 0.0136 return -0.0285 kl 14.1 loss 8.41
+step 8000 updates 244 sps 163 | entropy 1.37 ig_img 0.000412 return -0.0351 kl 3.58 loss 2.06
+step 9600 updates 344 sps 147 | ep_return -1.00 ep_len 253 succ 0.00 orac 1.00 | entropy 1.36 ig_img 0.000705 return -0.0538 kl 3.41 loss 1.9
+step 11200 updates 444 sps 153 | entropy 1.35 ig_img 7.89e-05 return -0.0735 kl 1.76 loss 1.05
+step 12800 updates 544 sps 146 | ep_return -1.00 ep_len 253 succ 0.00 orac 1.00 | entropy 1.37 ig_img 0.00047 return -0.0939 kl 1.68 loss 0.998
+step 14400 updates 644 sps 146 | entropy 1.37 ig_img 2.03e-05 return -0.115 kl 1.44 loss 0.874
+step 16000 updates 744 sps 143 | entropy 1.38 ig_img 1.04e-05 return -0.135 kl 1.31 loss 0.808
+step 17600 updates 844 sps 141 | ep_return -1.00 ep_len 253 succ 0.00 orac 0.88 | entropy 1.37 ig_img 8.72e-06 return -0.153 kl 1.25 loss 0.772
+step 19200 updates 944 sps 141 | entropy 1.37 ig_img 8.59e-06 return -0.167 kl 1.21 loss 0.751
+step 20800 updates 1044 sps 135 | ep_return -1.00 ep_len 253 succ 0.00 orac 0.88 | entropy 1.37 ig_img 1.05e-05 return -0.174 kl 1.2 loss 0.748
+step 22400 updates 1144 sps 141 | entropy 1.33 ig_img 0.00258 return -0.179 kl 1.06 loss 0.675
+step 24000 updates 1244 sps 140 | entropy 1.26 ig_img 0.00451 return -0.185 kl 0.941 loss 0.616
+PEAK_ALLOC_MB 7542 PEAK_RESERVED_MB 29016
+EXIT 0 WALL_SEC 132.501596123
+NVSMI_PEAK_MIB 29838

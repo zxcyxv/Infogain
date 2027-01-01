@@ -77,12 +77,15 @@ class Agent(nn.Module):
             self.decoder = VecDecoder(F_, obs_shape[0], cfg.hidden, cfg.mlp_layers)
         self.twohot = TwoHot()
         nb = self.twohot.bins.numel()
-        self.reward = zero_last(mlp(F_, cfg.hidden, cfg.mlp_layers, out=nb))
-        self.cont = mlp(F_, cfg.hidden, cfg.mlp_layers, out=1)
+        assert cfg.img_write or cfg.core == "mem", "img_write=False(적기 끔)는 mem 코어 전용"
         P_ = F_                                                # 정책·가치함수 입력 크기
         if cfg.lookahead:
             assert cfg.core == "mem" and discrete, "lookahead는 mem 코어 + 이산 행동 전용"
             P_ += act_dim * (self.rssm.h_dim + self.rssm.mem.G)
+        assert cfg.lookahead or not cfg.head_look, "head_look은 lookahead가 켜져 있어야 한다"
+        H_ = P_ if cfg.head_look else F_                       # 보상·종료 헤드 입력 크기
+        self.reward = zero_last(mlp(H_, cfg.hidden, cfg.mlp_layers, out=nb))
+        self.cont = mlp(H_, cfg.hidden, cfg.mlp_layers, out=1)
         self.actor = Actor(P_, act_dim, discrete, cfg)
         self.critic = zero_last(mlp(P_, cfg.hidden, cfg.mlp_layers, out=nb))
         self.slow_critic = copy.deepcopy(self.critic).requires_grad_(False)
@@ -133,8 +136,15 @@ class Agent(nn.Module):
             out["embed"] = embed
             feat = torch.cat([out["h"], out["z"]], -1)
             recon = self.decoder.loss(feat, batch["obs"])
-            rew = self.twohot.nll(self.reward(feat), batch["reward"])
-            cont = F.binary_cross_entropy_with_logits(self.cont(feat).float().squeeze(-1), batch["cont"],
+            hfeat = feat
+            if cfg.head_look:                                  # 스텝 t를 쓴 뒤의 상태에서 행동별 조회 (그래디언트 없음)
+                with torch.no_grad():
+                    look = self.policy_feat(out["W"].flatten(0, 1), out["z"].flatten(0, 1).detach(),
+                                            feat.flatten(0, 1))[0][:, feat.shape[-1]:]
+                hfeat = torch.cat([feat, look.unflatten(0, feat.shape[:2])], -1)
+            rew = (torch.zeros_like(recon) if cfg.reward_free                   # 보상 없는 탐험: 보상 예측기를 학습하지 않는다
+                   else self.twohot.nll(self.reward(hfeat), batch["reward"]))
+            cont = F.binary_cross_entropy_with_logits(self.cont(hfeat).float().squeeze(-1), batch["cont"],
                                                       reduction="none")
             post, prior = out["post"], out["prior"]
             lpost, lprior = post.log(), prior.log()
@@ -221,13 +231,18 @@ class Agent(nn.Module):
                         return {}
                     W, h, z = W[ok], h[ok], z[ok]
                 feats, pfeats, acts, ig = self.imagine(W, h, z)
-                rew_ext = self.twohot.mean(self.reward(feats[1:]))
-                rew = rew_ext + cfg.ig_beta * self._bonus(ig, 0)       # r_total = r̂ + β·IG
+                hfeats = pfeats if cfg.head_look else feats            # 보상·종료 헤드 입력
+                if cfg.reward_free:                                    # r_total = IG (과제 보상을 쓰지 않는다)
+                    rew_ext = torch.zeros_like(ig)
+                    rew = self._bonus(ig, 0)
+                else:
+                    rew_ext = self.twohot.mean(self.reward(hfeats[1:]))
+                    rew = rew_ext + cfg.ig_beta * self._bonus(ig, 0)   # r_total = r̂ + β·IG
                 if self.p2e is not None:                               #          + p2e_beta·disag
                     # 전이 t의 보너스 = 도착 상태 feat_{t+1}과 그리로 이끈 행동 a_t에서의 불일치. (H, N) 일괄 계산
                     disag = self.p2e.disagreement(torch.cat([feats[1:], acts], -1), self.p2e_dtype)
                     rew = rew + cfg.p2e_beta * self._bonus(disag, 1)
-                disc = cfg.gamma * torch.sigmoid(self.cont(feats[1:]).float().squeeze(-1))
+                disc = cfg.gamma * torch.sigmoid(self.cont(hfeats[1:]).float().squeeze(-1))
                 val = self.twohot.mean(self.critic(pfeats))
                 ret = lambda_return(rew, disc, val, cfg.lam)           # (H, N)
                 weight = torch.cat([torch.ones_like(disc[:1]), disc[:-1]]).cumprod(0)

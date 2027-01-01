@@ -1,0 +1,15 @@
+CMD: python train.py --core mem --post obs --post_det true --det_loss ce --ig_mode kl --ig_beta 1e-4 --lookahead true --imag_full_ctx true --mem_heads 4 --d_key 512 --train_ratio 128 --num_envs 16 --prefill 3200 --log_every 800 --env MiniGrid-MultiRoom-N7-S8-v0 --seq_len 144 --batch_size 14 --steps 16000 --log_every 1600 --logdir runs/stage0_smoke/multiroom_n7s8
+obs=(64, 64, 3) act_dim=7 discrete=True params=24.7M device=cuda
+step 1600 updates 0 sps 7197 cum_ 0.00
+step 3200 updates 1 sps 1955 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.91 ig_img 1.75 return 0.000343 kl 112 loss 6.72e+03
+step 4800 updates 102 sps 102 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.93 ig_img 0.276 return 0.000127 kl 72.6 loss 1.11e+03
+step 6400 updates 204 sps 94 cum_ 0.00 | entropy 1.94 ig_img 0.471 return 0.000286 kl 44.2 loss 117
+step 8000 updates 305 sps 89 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.94 ig_img 1.06 return 0.000797 kl 26.2 loss 48.4
+step 9600 updates 407 sps 89 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.93 ig_img 1.17 return 0.00104 kl 18.9 loss 32.9
+step 11200 updates 508 sps 89 cum_ 0.00 | entropy 1.93 ig_img 1.26 return 0.00135 kl 15.5 loss 26.7
+step 12800 updates 610 sps 86 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.92 ig_img 1.28 return 0.00178 kl 13.6 loss 22.7
+step 14400 updates 712 sps 87 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.92 ig_img 1.34 return 0.00245 kl 12.8 loss 20.4
+step 16000 updates 813 sps 86 | ep_return 0.00 ep_len 140 succ 0.00 cum_ 0.00 | entropy 1.92 ig_img 1.42 return 0.00338 kl 12.5 loss 18.5
+PEAK_ALLOC_MB 10057 PEAK_RESERVED_MB 29956
+EXIT 0 WALL_SEC 145.562335797
+NVSMI_PEAK_MIB 30794

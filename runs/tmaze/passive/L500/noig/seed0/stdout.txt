@@ -1,0 +1,18 @@
+obs=(2,) act_dim=4 discrete=True params=14.1M device=cuda
+step 10000 updates 113 sps 667 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.32 ig_img 0.291 return -0.0112 kl 34.8 loss 20.2
+step 20000 updates 738 sps 78 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.37 ig_img 0.000121 return -0.056 kl 1.72 loss 0.997
+step 30000 updates 1363 sps 66 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 3.45e-05 return -0.141 kl 1.3 loss 0.738
+step 40000 updates 1988 sps 63 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 8.32e-07 return -0.178 kl 0.494 loss 0.331
+step 50000 updates 2613 sps 64 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 2.08e-07 return -0.216 kl 0.486 loss 0.326
+step 60000 updates 3238 sps 63 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 3.77e-06 return -0.264 kl 0.6 loss 0.383
+step 70000 updates 3863 sps 62 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 1.54e-05 return -0.305 kl 2.38 loss 1.27
+step 80000 updates 4488 sps 63 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 1.48e-05 return -0.33 kl 1.38 loss 0.773
+step 90000 updates 5113 sps 63 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 2.03e-05 return -0.347 kl 1.92 loss 1.04
+step 100000 updates 5738 sps 62 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 0.000182 return -0.349 kl 3.86 loss 2.01
+step 110000 updates 6363 sps 60 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 3.27e-05 return -0.361 kl 1.97 loss 1.07
+step 120000 updates 6988 sps 61 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.38 ig_img 0.000121 return -0.368 kl 3.67 loss 1.92
+step 130000 updates 7613 sps 62 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 2.74e-05 return -0.37 kl 2.58 loss 1.37
+step 140000 updates 8238 sps 62 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 4.58e-05 return -0.372 kl 2.64 loss 1.4
+step 150000 updates 8863 sps 52 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 8.48e-05 return -0.376 kl 2.62 loss 1.39
+step 160000 updates 9488 sps 43 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 1.02e-05 return -0.382 kl 0.636 loss 0.4
+step 170000 updates 10113 sps 42 | ep_return -1.00 ep_len 501 succ 0.00 | entropy 1.39 ig_img 2.81e-06 return -0.385 kl 0.746 loss 0.455

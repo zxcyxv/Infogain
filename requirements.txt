@@ -1,0 +1,12 @@
+# 환경 셋팅 때 설치해 확인한 버전 (Python 3.12, RTX 5090).  uv pip install -r requirements.txt
+# RTX 50 계열(Blackwell)은 CUDA 12.8 이상으로 빌드된 torch가 필요하다: 기본 PyPI 인덱스를 쓰고 옛 --index-url(cu124 등)은 주지 않는다.
+torch==2.16.0          # 설치된 빌드 2.16.0+cu132
+numpy==2.6.0
+gymnasium==1.4.0
+minigrid==3.4.0        # env="MiniGrid-…" (memdreamer/minigrid_env.py)
+tensorboard==2.22.0
+matplotlib==3.11.2     # 공식 T-Maze 파일(Memory-RL/envs/tmaze.py)이 맨 위에서 import한다
+pytest==9.2.0          # tests/
+# env="tmaze_passive" / "tmaze_active"는 공식 저장소가 따로 있어야 한다 (memdreamer/tmaze.py 맨 위 참고):
+#   git clone https://github.com/twni2016/Memory-RL ../third_party/Memory-RL
+#   git -C ../third_party/Memory-RL checkout c9b8b398d4aedc8b25abc8b021c5019a6d12b85d

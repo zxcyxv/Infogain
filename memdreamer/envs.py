@@ -24,6 +24,12 @@ def make_env(cfg):
     if cfg.env == "cuechain":
         from .cue_chain import CueChainVecEnv
         return CueChainVecEnv(cfg)
+    if cfg.env in ("tmaze_passive", "tmaze_active"):
+        from .tmaze import TMazeVecEnv
+        return TMazeVecEnv(cfg)
+    if cfg.env.startswith("MiniGrid-"):
+        from .minigrid_env import MiniGridVecEnv
+        return MiniGridVecEnv(cfg)
     return VecEnv(cfg)
 
 

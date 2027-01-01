@@ -1,0 +1,7 @@
+obs=(2,) act_dim=4 discrete=True params=16.2M device=cuda
+step 10000 updates 369 sps 101 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.35 ig_img 0.0921 return -0.038 kl 11.8 loss 6.95
+step 20000 updates 994 sps 65 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.37 ig_img 9.85e-05 return -0.131 kl 2.35 loss 1.33
+step 30000 updates 1619 sps 63 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.37 ig_img 0.000597 return -0.201 kl 4.87 loss 2.58
+step 40000 updates 2244 sps 63 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.38 ig_img 0.000157 return -0.302 kl 4.36 loss 2.32
+step 50000 updates 2869 sps 63 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.38 ig_img 0.0019 return -0.371 kl 6.7 loss 3.5
+step 60000 updates 3494 sps 62 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.38 ig_img 1.78e-05 return -0.399 kl 1.05 loss 0.671

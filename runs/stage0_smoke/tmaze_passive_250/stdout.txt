@@ -1,0 +1,20 @@
+CMD: python train.py --core mem --post obs --post_det true --det_loss ce --ig_mode kl --ig_beta 1e-4 --lookahead true --imag_full_ctx true --mem_heads 4 --d_key 512 --train_ratio 128 --num_envs 16 --prefill 3200 --log_every 800 --env tmaze_passive --tmaze_length 250 --seq_len 256 --batch_size 8 --steps 24000 --log_every 1600 --logdir runs/stage0_smoke/tmaze_passive_250
+obs=(2,) act_dim=4 discrete=True params=14.1M device=cuda
+step 1600 updates 0 sps 436339
+step 3200 updates 0 sps 451304
+step 4800 updates 44 sps 625 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.35 ig_img 0.731 return -0.00828 kl 66 loss 37.6
+step 6400 updates 144 sps 248 | entropy 1.33 ig_img 0.0181 return -0.0288 kl 14.6 loss 8.69
+step 8000 updates 244 sps 161 | entropy 1.36 ig_img 0.000287 return -0.0352 kl 3.48 loss 2.01
+step 9600 updates 344 sps 147 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.36 ig_img 0.000256 return -0.054 kl 2.53 loss 1.46
+step 11200 updates 444 sps 151 | entropy 1.37 ig_img 0.000423 return -0.0737 kl 1.99 loss 1.16
+step 12800 updates 544 sps 144 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.38 ig_img 0.00121 return -0.0945 kl 1.38 loss 0.851
+step 14400 updates 644 sps 145 | entropy 1.37 ig_img 0.00501 return -0.115 kl 8.32 loss 4.33
+step 16000 updates 744 sps 141 | entropy 1.37 ig_img 0.000498 return -0.135 kl 4.79 loss 2.55
+step 17600 updates 844 sps 141 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.38 ig_img 0.000379 return -0.153 kl 3.95 loss 2.13
+step 19200 updates 944 sps 139 | entropy 1.38 ig_img 7.96e-05 return -0.167 kl 1.22 loss 0.76
+step 20800 updates 1044 sps 133 | ep_return -1.00 ep_len 251 succ 0.00 | entropy 1.36 ig_img 5.71e-05 return -0.174 kl 1.14 loss 0.72
+step 22400 updates 1144 sps 141 | entropy 1.37 ig_img 2.09e-05 return -0.179 kl 0.799 loss 0.547
+step 24000 updates 1244 sps 140 | entropy 1.38 ig_img 7.53e-06 return -0.186 kl 0.719 loss 0.506
+PEAK_ALLOC_MB 7689 PEAK_RESERVED_MB 28704
+EXIT 0 WALL_SEC 133.615510874
+NVSMI_PEAK_MIB 29526

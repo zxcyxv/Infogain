@@ -31,6 +31,7 @@ class RSSMBase(nn.Module):
         self.z_dim, self.h_dim = cfg.stoch * cfg.classes, h_dim
         self.feat_dim = h_dim + self.z_dim
         self.img_update_M = cfg.img_update_M
+        self.img_write = cfg.img_write
         self.post_obs = cfg.post == "obs"            # True면 z_t ~ q(z | o_t): 키·값이 h와 무관해져 병렬 계산 가능
         self.post_det = cfg.post_det
         # 코드 예측 손실이 메모리를 거쳐 인코더로 흐르면 "코드를 상수로 만들기"가 전역 최적이 된다 → 동역학 입력에서 끊는다
@@ -125,8 +126,8 @@ class RSSMBase(nn.Module):
             h, aux = pre[0][rows, idx], tuple(x[rows, idx] for x in pre[1])
         prior = self.probs(self.prior(h))
         z = self.sample(prior)                                           # ẑ_t ~ p(z | h_t)
-        S, ig = self.write(S, h, z, aux, self.img_update_M, prior)
-        return S, z, h, ig
+        S_new, ig = self.write(S, h, z, aux, self.img_update_M, prior)
+        return (S_new if self.img_write else S), z, h, ig             # 적기 끔: 상태는 그대로, IG만 쓴다
 
 
 class MemRSSM(RSSMBase):
