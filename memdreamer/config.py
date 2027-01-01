@@ -66,6 +66,8 @@ class Config:
     # --- W = [M; A] 메모리 ---
     mem_alpha: float = 0.1          # α (관측 노이즈 분산 / ridge 계수). 키는 단위 노름.
     mem_rho: float = 0.0            # 망각률 ρ: 매 스텝 A ← (1-ρ)A
+    mem_rope: bool = False          # 키에 RoPE(회전 위치 인코딩)를 넣는다: k̃_t = R^t k_t. 같은 내용의 키도 시간이 멀수록 덜 닮는다
+    mem_rope_base: float = 10000.0  # 각속도 θ_i = base^(-i/(dk/2)), i = 0..dk/2-1 (RoPE 표준값 10000)
     ig_dim: int = 0                 # IG = Σ_헤드 (d/2)log(1+s)의 d. 0이면 헤드당 값 차원
     ig_mode: str = "gauss"          # "gauss": 위 닫힌 식 (임베딩 공간이라 실제 nat과 스케일이 맞지 않음)
                                     # "kl": KL(p_쓰기후 ‖ p_쓰기전) — 관측을 메모리에 쓰면 z 예측이 바뀌는 양 (z의 nat)

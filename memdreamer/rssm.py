@@ -141,7 +141,8 @@ class MemRSSM(RSSMBase):
         self.out_mlp = mlp((1 + cfg.ctx_len) * (cfg.d_val + cfg.d_key), H, cfg.out_layers,
                            out=cfg.d_val)                                                # Residual + MLP_out
         self.h_norm = nn.LayerNorm(cfg.d_val, eps=1e-3)
-        self.mem = MemoryCell(cfg.d_val, cfg.d_key, cfg.mem_heads, cfg.mem_alpha, cfg.mem_rho, cfg.ig_dim)
+        self.mem = MemoryCell(cfg.d_val, cfg.d_key, cfg.mem_heads, cfg.mem_alpha, cfg.mem_rho, cfg.ig_dim,
+                              cfg.mem_rope, cfg.mem_rope_base)
         # ctx_len = n > 0이면 코어 상태는 [W | C] (…,G,R,dk+n): 뒤 n열 C가 최근 n스텝에 쓴 [v; k] 쌍 (오래된 것부터)
         self.state_size = self.mem.state_size + cfg.ctx_len * (cfg.d_val + cfg.d_key)
         self.can_parallel = cfg.mem_parallel and self.post_obs and cfg.mem_rho == 0.0
@@ -226,7 +227,7 @@ class MemRSSM(RSSMBase):
     def reset(self, S, keep):
         if not self.ctx_len:
             return self.mem.decay(S, keep)
-        if keep is None and self.mem.row_scale.min() == 1.0:              # 망각 없음 + 경계 아님: 그대로
+        if keep is None and self.mem.row_scale.min() == 1.0 and not self.mem.rope:   # 망각·RoPE 없음 + 경계 아님: 그대로
             return S
         dk = self.mem.dk                                                  # 망각은 W에만, 경계 리셋은 문맥에도
         C = S[..., dk:] if keep is None else S[..., dk:] * keep.view(-1, 1, 1, 1)

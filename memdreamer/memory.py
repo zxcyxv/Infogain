@@ -14,10 +14,20 @@ import torch.nn.functional as F
 
 
 class MemoryCell(nn.Module):
-    def __init__(self, d_val: int, d_key: int, heads: int, alpha: float, rho: float, ig_dim: int = 0):
+    def __init__(self, d_val: int, d_key: int, heads: int, alpha: float, rho: float, ig_dim: int = 0,
+                 rope: bool = False, rope_base: float = 10000.0):
         super().__init__()
         assert d_val % heads == 0 and d_key % heads == 0, "d_val, d_key는 mem_heads의 배수여야 합니다"
         self.G, self.dv, self.dk, self.alpha = heads, d_val // heads, d_key // heads, alpha
+        # RoPE: 시각 t의 키를 k̃_t = R^t k_t로 돌려 쓴다 (헤드별, 차원 (2i, 2i+1)을 각 t·θ_i만큼 회전).
+        # 닮은 정도가 k_τᵀ R^(t-τ) k_t 로 시간 차이에만 달리므로, 키는 그대로 두고 메모리를 한 스텝마다 돌려도 같다:
+        #   W ← blockdiag(I, Rᵀ) · W · R        (age, 매 스텝 읽기 전에 decay에서 한 번)
+        # 그래서 상태에 시각을 따로 싣지 않는다. 읽은 키 k(회전 전)만 밖으로 나가므로 h는 시간 차이에만 의존한다.
+        self.rope = rope
+        if rope:
+            assert self.dk % 2 == 0, "RoPE는 헤드당 키 차원이 짝수여야 합니다"
+            half = self.dk // 2
+            self.register_buffer("theta", rope_base ** (-torch.arange(half, dtype=torch.float32) / half), persistent=False)
         self.ig_coef = 0.5 * (ig_dim or self.dv)
         # 망각은 A 블록(행 dv: 이후)에만 적용: A ← (1-ρ)A  (P가 사전분포 I 쪽으로 복귀)
         scale = torch.ones(self.dv + self.dk, 1)
@@ -31,9 +41,27 @@ class MemoryCell(nn.Module):
     def init(self, batch: int, device) -> torch.Tensor:
         return torch.zeros(batch, self.G, self.dv + self.dk, self.dk, device=device)
 
+    def rot(self, x: torch.Tensor, n, dim: int = -1) -> torch.Tensor:
+        """x의 dim 축(길이 dk)을 R^n 으로 돌린다: 쌍 (x1, x2) → (x1 c - x2 s, x1 s + x2 c), 각 n·θ_i.
+        n은 스칼라이거나, dim 축을 뺀 x의 모양과 브로드캐스트되는 텐서."""
+        x = x.movedim(dim, -1)
+        ang = torch.as_tensor(n, dtype=x.dtype, device=x.device).unsqueeze(-1) * self.theta.to(x.dtype)
+        c, s = ang.cos(), ang.sin()
+        x1, x2 = x[..., 0::2], x[..., 1::2]
+        out = torch.stack([x1 * c - x2 * s, x1 * s + x2 * c], -1).flatten(-2)
+        return out.movedim(-1, dim)
+
+    def age(self, W: torch.Tensor, n) -> torch.Tensor:
+        """n 스텝만큼 나이 들이기: W ← blockdiag(I, R^-n) · W · R^n.  W (…,dv+dk,dk).
+        n은 스칼라이거나 W.shape[:-1]과 브로드캐스트되는 텐서 (예: 스텝별이면 (1,T,1,1))."""
+        W = self.rot(W, -n, -1)                                          # 오른쪽에 R^n: 행 벡터마다 R^-n
+        return torch.cat([W[..., : self.dv, :], self.rot(W[..., self.dv:, :], -n, -2)], -2)   # A 블록 왼쪽에 R^-n
+
     def decay(self, W: torch.Tensor, keep: torch.Tensor | None = None) -> torch.Tensor:
-        """망각(+ 에피소드 경계 리셋)을 곱셈 한 번으로 적용. keep: (B,) 0이면 리셋."""
+        """망각(+ 에피소드 경계 리셋)을 곱셈 한 번으로 적용. keep: (B,) 0이면 리셋. RoPE면 한 스텝 나이 들인다."""
         scale = self.row_scale if keep is None else self.row_scale * keep.view(-1, 1, 1, 1)
+        if self.rope:
+            W = self.age(W, 1.0)
         return W * scale
 
     def read(self, W: torch.Tensor, k_raw: torch.Tensor):
@@ -68,6 +96,9 @@ class MemoryCell(nn.Module):
         T = k_raw.shape[1]
         with torch.autocast(k_raw.device.type, enabled=False):
             K = F.normalize(k_raw.float().unflatten(-1, (self.G, self.dk)), dim=-1).transpose(1, 2)   # (B,G,T,dk)
+            K_out, pos = K, torch.arange(T, device=K.device, dtype=torch.float32)
+            if self.rope:                                            # 절대 틀: 시퀀스 위치 t만큼 돌린 키로 푼다
+                K = self.rot(K, pos)                                 # (구간 안의 시간 차이만 남으므로 기준점은 무관)
             V = v.float().unflatten(-1, (self.G, self.dv)).transpose(1, 2)                            # (B,G,T,dv)
             seg = is_first.long().cumsum(1)
             same = (seg.unsqueeze(2) == seg.unsqueeze(1)).unsqueeze(1)                                # (B,1,T,T)
@@ -89,5 +120,9 @@ class MemoryCell(nn.Module):
                     if bool(start.any()):                            # 시퀀스 중간에 경계가 있으면 이전 구간 누적분 제거
                         idx = (start - 1).clamp_min(0).view(-1, T, 1, 1, 1).expand_as(W_all)
                         W_all = W_all - W_all.gather(1, idx) * (start > 0).view(-1, T, 1, 1, 1)
-        return K.transpose(1, 2).flatten(-2), v_hat, ig, s, W_all, W_last
+                if self.rope:                                        # 절대 틀 → 스텝 t의 틀 (순차 경로의 상태와 같은 꼴)
+                    W_last = self.age(W_last, float(T - 1))
+                    if W_all is not None:
+                        W_all = self.age(W_all, pos.view(1, T, 1, 1))
+        return K_out.transpose(1, 2).flatten(-2), v_hat, ig, s, W_all, W_last
 
