@@ -1,0 +1,6 @@
+[32mActivated conda/uv virtual environment at [36m/venv/main[0m
+
+조건                            시드      스텝  Cheese  Shock   단서1   단서2    길이    IG/스텝  ms/upd     분
+mem_det_look                   5  100000   0.138  0.059  0.30  0.29  18.7     0.57      95  21.0
+mem_det_look_ig_1e-4           5  100000   0.476  0.072  0.01  0.59  16.2     1.23      94  21.0
+gru                            5  100000   0.115  0.025  0.21  0.39  19.0        0      68  15.6
