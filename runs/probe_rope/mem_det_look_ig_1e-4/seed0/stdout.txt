@@ -1,0 +1,13 @@
+obs=(46,) act_dim=5 discrete=True params=14.7M device=cuda
+step 5008 updates 228 sps 308 | ep_return -0.05 ep_len 20 succ 0.04 shoc 0.05 cue1 0.44 cue2 0.19 | entropy 1.58 ig_img 0.828 return -0.00705 kl 59.1 loss 31.3
+step 10000 updates 852 sps 115 | ep_return -0.01 ep_len 20 succ 0.05 shoc 0.03 cue1 0.43 cue2 0.40 | entropy 1.45 ig_img 2.6 return -0.00177 kl 13.1 loss 6.62
+step 15008 updates 1478 sps 115 | ep_return -0.01 ep_len 20 succ 0.01 shoc 0.01 cue1 0.55 cue2 0.33 | entropy 1.45 ig_img 1.2 return 0.000244 kl 5.23 loss 2.63
+step 20000 updates 2102 sps 115 | ep_return -0.17 ep_len 18 succ 0.08 shoc 0.12 cue1 0.53 cue2 0.17 | entropy 1.25 ig_img 0.911 return 0.0227 kl 3.63 loss 1.82
+step 25008 updates 2728 sps 115 | ep_return 0.00 ep_len 20 succ 0.00 shoc 0.00 cue1 0.97 cue2 0.00 | entropy 1.29 ig_img 0.619 return 0.0011 kl 3.22 loss 1.62
+step 30000 updates 3352 sps 115 | ep_return 0.00 ep_len 20 succ 0.00 shoc 0.00 cue1 1.00 cue2 0.00 | entropy 1.38 ig_img 0.637 return 0.00389 kl 3.14 loss 1.57
+step 35008 updates 3978 sps 115 | ep_return 0.00 ep_len 20 succ 0.00 shoc 0.00 cue1 0.99 cue2 0.00 | entropy 1.42 ig_img 0.636 return 0.00761 kl 3.04 loss 1.52
+step 40000 updates 4602 sps 115 | ep_return 0.00 ep_len 20 succ 0.00 shoc 0.00 cue1 0.98 cue2 0.00 | entropy 1.44 ig_img 0.579 return 0.0103 kl 3.02 loss 1.51
+step 45008 updates 5228 sps 115 | ep_return 0.00 ep_len 20 succ 0.00 shoc 0.00 cue1 0.99 cue2 0.00 | entropy 1.46 ig_img 0.544 return 0.0119 kl 3 loss 1.5
+step 50000 updates 5852 sps 115 | ep_return -0.13 ep_len 15 succ 0.22 shoc 0.17 cue1 0.34 cue2 0.14 | entropy 0.773 ig_img 1.14 return -0.0698 kl 3.01 loss 1.51
+step 55008 updates 6478 sps 115 | ep_return 0.00 ep_len 20 succ 0.00 shoc 0.00 cue1 0.24 cue2 0.00 | entropy 1.17 ig_img 0.148 return 0.0234 kl 2.82 loss 1.41
+step 60000 updates 7102 sps 115 | ep_return -0.15 ep_len 16 succ 0.26 shoc 0.21 cue1 0.37 cue2 0.16 | entropy 0.774 ig_img 1.22 return 0.148 kl 2.76 loss 1.38
