@@ -62,9 +62,9 @@ class Config:
     d_key: int = 256                # k_t 총 차원 (헤드당 d_key / mem_heads)
     d_val: int = 512                # h_t 차원 (mem: 헤드당 값 차원 d_val / mem_heads, gru: deter 크기)
     mem_heads: int = 8              # 헤드 수 G. 상태 크기 = (d_val + d_key) * d_key / G (층마다)
-    mem_layers: int = 1             # 메모리 층 수. 1이면 지금까지와 같은 한 층이다. 2 이상이면 그 아래에 같은 메모리를 더 쌓는다:
-                                    # 아래층이 읽은 것이 위층의 키로 들어가, 키가 이번 판의 이력을 담는다.
-                                    # h, 정보이득, 행동별 조회의 새로움은 모두 맨 위층에서 나온다 (rssm.LowerLayer)
+    mem_layers: int = 1             # 메모리 층 수. 1이면 지금까지의 한 층짜리 모델이다 (rssm.MemRSSM).
+                                    # 2 이상이면 똑같은 층을 쌓은 모델이다 (rssm.StackRSSM): R2I의 층에서 SSM 자리에 메모리를 넣었다.
+                                    # 이때 키와 출력은 선형사영이라 key_layers, out_layers를 쓰지 않고, h_t는 hidden차원이다
 
     # --- W = [M; A] 메모리 ---
     mem_alpha: float = 0.1          # α (관측 노이즈 분산 / ridge 계수). 키는 단위 노름.
@@ -82,7 +82,6 @@ class Config:
     img_update_M: bool = True       # Mode B에서 prior 샘플 ẑ_t로 M_img도 갱신 (수정사항)
     img_write: bool = True          # False면 '적기 끔': 상상하는 동안 코어 상태 [M; A]를 출발할 때 그대로 둔다 (mem 코어 전용).
                                     # 정보이득은 '쓴다면 얻을 양'으로 그대로 계산하고, 상태만 갱신하지 않는다
-                                    # mem_layers > 1이면 맨 위층만 안 적는다. 아래층은 지금까지의 이력을 나르므로 계속 적는다
 
     # --- world model loss ---
     kl_free: float = 1.0
