@@ -28,6 +28,8 @@ CONDS = {
                          "--det_loss", "kl"],
     "mem_h8_det_ce":    ["--core", "mem", "--mem_heads", "8", "--post", "obs", "--post_det", "true", "--ig_mode", "kl",
                          "--det_loss", "ce"],
+    "mem_h8_det_ce_L3": ["--core", "mem", "--mem_heads", "8", "--post", "obs", "--post_det", "true", "--ig_mode", "kl",
+                         "--det_loss", "ce", "--mem_layers", "3"],
     "mem_h8_det_ce_ctx2": ["--core", "mem", "--mem_heads", "8", "--post", "obs", "--post_det", "true", "--ig_mode", "kl",
                            "--det_loss", "ce", "--ctx_len", "2"],
     "mem_h8_det_cerep": ["--core", "mem", "--mem_heads", "8", "--post", "obs", "--post_det", "true", "--ig_mode", "kl",
