@@ -45,16 +45,16 @@ def test_formula():
         x = z_prev @ rssm.in_z.weight.T + act[0].double() @ rssm.in_a.weight.T + rssm.in_a.bias
         x = F.silu(rssm.in_norm[0](x))                                               # x^0 (T,H)
         for m in rssm.layers:
-            K = F.normalize((x @ m.key.weight.T).view(T, G, -1), dim=-1)
-            V = m.val[1](m.val[0](torch.cat([z, x], -1))).view(T, G, -1)
+            y = F.silu(m.mlp[1](x @ m.mlp[0].weight.T)) @ m.mlp[3].weight.T + m.mlp[3].bias
+            y = m.mlp_norm(x + y)                                                    # 섞기 y^l
+            K = F.normalize((y @ m.key.weight.T).view(T, G, -1), dim=-1)
+            V = m.val[1](m.val[0](torch.cat([z, y], -1))).view(T, G, -1)
             v_hat = torch.zeros(T, G, V.shape[-1], dtype=x.dtype)
             for t in range(1, T):
                 for g in range(G):
                     k, v = K[:t, g], V[:t, g]
                     v_hat[t, g] = v.T @ k @ torch.linalg.inv(k.T @ k + rssm.mem.alpha * torch.eye(k.shape[1])) @ K[t, g]
-            y = F.gelu(v_hat.flatten(1) @ m.out.weight.T) @ m.glu.weight.T + m.glu.bias
-            y1, y2 = y.chunk(2, -1)
-            x = m.norm(x + y1 * torch.sigmoid(y2))
+            x = m.out_norm(y + v_hat.flatten(1) @ m.out.weight.T)
     assert torch.allclose(out["h"][0], x.float(), atol=1e-4), (out["h"][0] - x).abs().max()
 
 
@@ -94,7 +94,7 @@ def test_lookahead():
 
 
 def test_key_sees_history():
-    """직전 (장면, 행동)이 같고 그 전의 이력만 다른 두 판: 1층의 입력은 같고, 그 위층들의 입력(= 키를 만드는 것)은 다르다."""
+    """직전 (장면, 행동)이 같고 그 전의 이력만 다른 두 판: 1층의 입력 y^1은 같고, 그 위층들의 입력(= 키를 만드는 것)은 다르다."""
     emb, act, _ = _data()
     emb, act = emb[:1].repeat(2, 1, 1), act[:1].repeat(2, 1, 1)
     emb[1, :10], act[1, 1:10] = torch.randn(10, E), act[1, 1:10].roll(1, -1)          # 스텝 10부터는 두 판이 같다
@@ -102,8 +102,8 @@ def test_key_sees_history():
     rssm = _rssm(3)
     with torch.no_grad():
         out, _ = rssm.observe(emb, act, first)
-        xs = rssm.core(out["W"][:, 14], out["z"][:, 14], rssm.in_a(act[:, 15]))[1][3]
-    assert [torch.allclose(xs[0, i], xs[1, i], atol=1e-5) for i in range(3)] == [True, False, False]
+        ys = rssm.core(out["W"][:, 14], out["z"][:, 14], rssm.in_a(act[:, 15]))[1][3]
+    assert [torch.allclose(ys[0, i], ys[1, i], atol=1e-5) for i in range(3)] == [True, False, False]
 
 
 def test_bonus():
@@ -114,10 +114,9 @@ def test_bonus():
         h, aux = rssm.core(S, z, rssm.in_a(torch.eye(A)[:B]))
         z_new = rssm.sample(rssm.probs(rssm.prior(h)))
         S_new, ig = rssm.write(S, h, z_new, aux, True)
-        x = aux[3][:, 0]
         for i, m in enumerate(rssm.layers):
             v_after = rssm.one.read(S_new[:, i * G: (i + 1) * G], m.key(aux[3][:, i]))[1]
-            x = m.up(x, v_after)
+            x = m.up(m.mix(x) if i else aux[3][:, 0], v_after)
         assert not any(torch.allclose(S_new[:, i * G: (i + 1) * G], S[:, i * G: (i + 1) * G]) for i in range(3))
     assert torch.allclose(ig, _kl(rssm, x, h), rtol=1e-3, atol=1e-4) and (ig > 0).all()
 

@@ -37,7 +37,7 @@ python train.py --env <id> --core gru --p2e_beta 1   # 베이스라인: GRU + P2
 - 조건 이름: `mem_det_look_ig_1e-4` = 제안 (정보이득 보너스 β = 1e-4), `mem_det_look` = 보너스 끔, `gru` = 코어만 GRU로 바꾼 월드모델.
 - 집계 (IQM, 95% 부트스트랩 신뢰구간): `python -m experiments.aggregate --metric success --last 4 runs/exp1_chain/<조건> …`, 두 조건의 차이는 `--diff`.
 - 스위치: `--reward_free true` (보상 없는 탐험), `--img_write false` (적기 끔), `--head_look true` (보상 헤드가 행동별 조회를 본다). 기본값은 모두 꺼짐이고, 끈 상태의 결과는 스위치를 넣기 전과 같다 (단서 연쇄 시드 0에서 확인).
-- 층 쌓기: `--mem_layers 3`은 똑같은 메모리 층을 세 번 쌓는다 (`rssm.StackRSSM`). 아래층이 읽은 것이 위층의 키로 들어가고, 보너스·행동별 새로움·적기 끔은 모든 층에 똑같이 걸린다. 기본값 1은 지금까지의 모델과 같다. 성적은 아직 재지 않았다.
+- 층 쌓기: `--mem_layers 3`은 똑같은 층(MLP 하나와 메모리)을 세 번 쌓는다 (`rssm.StackRSSM`). 아래층이 읽은 것이 위층의 키로 들어가고, 보너스·행동별 새로움·적기 끔은 모든 층에 똑같이 걸린다. 기본값 1은 지금까지의 모델과 같다. 아주 작은 모델의 기억 시험만 해 봤고, 실제 크기의 성적은 아직 재지 않았다.
 
 ### 실험 1의 결과 (2027-01-01)
 

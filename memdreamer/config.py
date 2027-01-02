@@ -63,7 +63,7 @@ class Config:
     d_val: int = 512                # h_t 차원 (mem: 헤드당 값 차원 d_val / mem_heads, gru: deter 크기)
     mem_heads: int = 8              # 헤드 수 G. 상태 크기 = (d_val + d_key) * d_key / G (층마다)
     mem_layers: int = 1             # 메모리 층 수. 1이면 지금까지의 한 층짜리 모델이다 (rssm.MemRSSM).
-                                    # 2 이상이면 똑같은 층을 쌓은 모델이다 (rssm.StackRSSM): R2I의 층에서 SSM 자리에 메모리를 넣었다.
+                                    # 2 이상이면 똑같은 층(MLP 하나와 메모리)을 쌓은 모델이다 (rssm.StackRSSM).
                                     # 이때 키와 출력은 선형사영이라 key_layers, out_layers를 쓰지 않고, h_t는 hidden차원이다
 
     # --- W = [M; A] 메모리 ---

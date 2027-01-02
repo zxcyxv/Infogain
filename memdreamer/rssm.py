@@ -13,7 +13,7 @@ post="hist"에서는 시간축 루프가 불가피하므로 루프 안에는 상
 post="obs"(z_t ~ q(z|o_t))에서는 키·값이 h와 무관해져, MemRSSM은 시퀀스 전체를 시간축 루프 없이
 닫힌 해(MemoryCell.parallel)로 계산한다. 상상(Mode B)은 정책이 매 스텝 행동을 뽑으므로 항상 순차다.
 
-mem_layers > 1이면 MemRSSM 대신 StackRSSM을 쓴다: R2I의 층에서 SSM 자리에 이 메모리를 넣고, 똑같은 층을 쌓은 것이다.
+mem_layers > 1이면 MemRSSM 대신 StackRSSM을 쓴다: 똑같은 층(MLP 하나와 이 메모리)을 쌓은 것이다.
 """
 import torch
 import torch.nn as nn
@@ -257,29 +257,35 @@ class MemRSSM(RSSMBase):
 
 
 class MemLayer(nn.Module):
-    """쌓는 층 하나. R2I의 층(SSM → GeLU → GLU → 잔차 → LayerNorm)에서 SSM 자리에 메모리를 넣은 것이다.
+    """쌓는 층 하나: 아래에서 온 것을 MLP로 섞고, 그것을 키로 메모리를 읽어 더한다.
 
-        k^l = normalize(W_K x^{l-1}) ;   v̂^l = M^l k^l                       (헤드별 단위 노름, 읽기는 MemoryCell)
-        x^l = LN(x^{l-1} + GLU(GeLU(W_O v̂^l))) ,   GLU(y) = (W_1 y) ⊙ σ(W_2 y)
-        v^l = LN(W_V [z_t, x^{l-1}])                                         (적는 값: 이번에 본 장면과 이 층의 입력)
+        y^l = LN(x^{l-1} + MLP(x^{l-1}))                                     (섞기)
+        k^l = normalize(W_K y^l) ;   v̂^l = M^l k^l                           (헤드별 단위 노름, 읽기는 MemoryCell)
+        x^l = LN(y^l + W_O v̂^l)
+        v^l = LN(W_V [z_t, y^l])                                             (적는 값: 이번에 본 장면과 이 층의 입력)
 
-    키와 출력은 선형사영이고, 비선형은 층 뒤의 GLU가 맡는다. 모든 층이 같은 꼴이고 가중치와 메모리만 따로다.
+    키와 출력은 선형사영이고 비선형은 층 사이의 MLP가 맡는다. 모든 층이 같은 꼴이고 가중치와 메모리만 따로다.
+    섞기가 키보다 앞이어야 한다. x^{l-1}은 '이번 장면·행동'과 '아래층이 읽은 이력'을 더한 값이라, 바로 선형사영하면 키도 두 몫의
+    합이 되어 둘의 조합을 구별하지 못한다.
     """
 
     def __init__(self, cfg, z_dim: int):
         super().__init__()
         H = cfg.hidden
+        self.mlp, self.mlp_norm = mlp(H, H, 1, out=H), nn.LayerNorm(H, eps=1e-3)
         self.key = nn.Linear(H, cfg.d_key, bias=False)                                                  # W_K
         self.val = nn.Sequential(nn.Linear(z_dim + H, cfg.d_val), nn.LayerNorm(cfg.d_val, eps=1e-3))    # LN(W_V ·)
         self.out = nn.Linear(cfg.d_val, H, bias=False)                                                  # W_O
-        self.glu = nn.Linear(H, 2 * H)                                                                  # W_1, W_2
-        self.norm = nn.LayerNorm(H, eps=1e-3)
+        self.out_norm = nn.LayerNorm(H, eps=1e-3)
 
-    def value(self, z, x):
-        return self.val(torch.cat([z, x], -1)).float()
+    def mix(self, x):
+        return self.mlp_norm(x + self.mlp(x).float())
 
-    def up(self, x, v_hat):
-        return self.norm(x + F.glu(self.glu(F.gelu(self.out(v_hat))), -1).float())
+    def value(self, z, y):
+        return self.val(torch.cat([z, y], -1)).float()
+
+    def up(self, y, v_hat):
+        return self.out_norm(y + self.out(v_hat).float())
 
 
 class StackRSSM(RSSMBase):
@@ -313,55 +319,57 @@ class StackRSSM(RSSMBase):
     def reset(self, S, keep):
         return self.mem.decay(S, keep)
 
-    def readout(self, x, v_hat):
-        """입력 x^0과 층별로 읽은 값 v̂ (…,L·d_val) → h = x^L."""
-        for layer, v in zip(self.layers, v_hat.chunk(len(self.layers), -1)):
-            x = layer.up(x, v)
+    def readout(self, y, v_hat):
+        """1층의 입력 y^1과 층별로 읽은 값 v̂ (…,L·d_val) → h = x^L."""
+        for i, (layer, v) in enumerate(zip(self.layers, v_hat.chunk(len(self.layers), -1))):
+            x = layer.up(layer.mix(x) if i else y, v)
         return x
 
     @torch.no_grad()
-    def update_gain(self, x, v_hat, s, v, p_before):
+    def update_gain(self, y, v_hat, s, v, p_before):
         """IG [nat] = KL(p_after ‖ p_before): 이번 관측을 모든 층에 쓴 뒤 같은 키들로 다시 읽으면 z 예측이 얼마나 바뀌는가.
-        쓰기 후 읽기값은 층마다 v̂ + s/(1+s)·(v - v̂)로, 한 층일 때와 같다 (MemRSSM.update_gain). x는 x^0.
+        쓰기 후 읽기값은 층마다 v̂ + s/(1+s)·(v - v̂)로, 한 층일 때와 같다 (MemRSSM.update_gain). y는 y^1.
         ig_mode="gauss"면 모든 층의 헤드에 대한 합 Σ (d/2)log(1+s)."""
         if not self.ig_kl:
             return self.mem.ig_coef * torch.log1p(s).sum(-1)
         gain = (s / (1.0 + s)).repeat_interleave(self.mem.dv, -1)
-        p = self.probs(self.prior(self.readout(x, v_hat + gain * (v - v_hat))))
+        p = self.probs(self.prior(self.readout(y, v_hat + gain * (v - v_hat))))
         return (p * (p.log() - p_before.log())).sum((-2, -1))
 
     def observe_parallel(self, z, post, a_proj, is_first, keep_state):
         """post=obs 전용: 키·값이 h와 무관하므로, 아래층부터 한 층씩 전 스텝의 닫힌 해를 푼다."""
         keep = 1.0 - is_first.float().unsqueeze(-1)
         z_prev = torch.cat([torch.zeros_like(z[:, :1]), z[:, :-1]], 1) * keep
-        x0 = x = self.in_norm(self.in_z(z_prev) + a_proj)
-        reads, W_all, W_last = [], [], []
+        x = self.in_norm(self.in_z(z_prev) + a_proj)
+        ys, reads, W_all, W_last = [], [], [], []
         for layer in self.layers:
-            v = layer.value(z, x)
-            _, v_hat, _, s, w_all, w_last = self.one.parallel(layer.key(x), v, is_first, keep_state)
-            reads.append((v_hat, s, v)); W_all.append(w_all); W_last.append(w_last)
-            x = layer.up(x, v_hat)
+            y = layer.mix(x)
+            v = layer.value(z, y)
+            _, v_hat, _, s, w_all, w_last = self.one.parallel(layer.key(y), v, is_first, keep_state)
+            ys.append(y); reads.append((v_hat, s, v)); W_all.append(w_all); W_last.append(w_last)
+            x = layer.up(y, v_hat)
         prior = self.probs(self.prior(x))
-        v_hat, s, v = (torch.cat(y, -1) for y in zip(*reads))
-        out = dict(h=x, z=z, post=post, prior=prior, ig=self.update_gain(x0, v_hat, s, v, prior))
+        v_hat, s, v = (torch.cat(r, -1) for r in zip(*reads))
+        out = dict(h=x, z=z, post=post, prior=prior, ig=self.update_gain(ys[0], v_hat, s, v, prior))
         if keep_state:
             out["W"] = torch.cat(W_all, 2)
         return out, (torch.cat(W_last, 1), z[:, -1])
 
     def core(self, S, z_prev, a_proj):
-        """반환: h, aux = (v̂ (…,L·d_val), r (…,L·G,dk), s (…,L·G), 층별 입력 x^0 … x^{L-1} (…,L,H))."""
+        """반환: h, aux = (v̂ (…,L·d_val), r (…,L·G,dk), s (…,L·G), 층별 입력 y^1 … y^L (…,L,H))."""
         x, reads = self.in_norm(self.in_z(z_prev) + a_proj), []
         for layer, W in zip(self.layers, S.chunk(len(self.layers), -3)):
-            _, v_hat, r, s, _ = self.one.read(W, layer.key(x))
-            reads.append((v_hat, r, s, x))
-            x = layer.up(x, v_hat)
-        v_hat, r, s, xs = zip(*reads)
-        return x, (torch.cat(v_hat, -1), torch.cat(r, -2), torch.cat(s, -1), torch.stack(xs, -2))
+            y = layer.mix(x)
+            _, v_hat, r, s, _ = self.one.read(W, layer.key(y))
+            reads.append((v_hat, r, s, y))
+            x = layer.up(y, v_hat)
+        v_hat, r, s, ys = zip(*reads)
+        return x, (torch.cat(v_hat, -1), torch.cat(r, -2), torch.cat(s, -1), torch.stack(ys, -2))
 
     def write(self, S, h, z, aux, use_target, prior=None):
-        v_hat, r, s, xs = aux
-        v = torch.cat([layer.value(z, x) for layer, x in zip(self.layers, xs.unbind(-2))], -1)
-        ig = self.update_gain(xs[..., 0, :], v_hat, s, v, self.probs(self.prior(h)) if prior is None else prior)
+        v_hat, r, s, ys = aux
+        v = torch.cat([layer.value(z, y) for layer, y in zip(self.layers, ys.unbind(-2))], -1)
+        ig = self.update_gain(ys[..., 0, :], v_hat, s, v, self.probs(self.prior(h)) if prior is None else prior)
         e = v - v_hat if use_target else torch.zeros_like(v_hat)
         return self.mem.write(S, e, r, s), ig
 
